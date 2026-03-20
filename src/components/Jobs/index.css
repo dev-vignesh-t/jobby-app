@@ -17,6 +17,10 @@
   border-radius: 8px;
   padding: 24px;
   height: fit-content;
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
 }
 
 .profile-card {

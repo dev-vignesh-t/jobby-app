@@ -21,6 +21,14 @@ const salaryRangesList = [
   {salaryRangeId: '4000000', label: '40 LPA and above'},
 ]
 
+const locationsList = [
+  {locationId: 'Hyderabad', label: 'Hyderabad'},
+  {locationId: 'Bangalore', label: 'Bangalore'},
+  {locationId: 'Chennai', label: 'Chennai'},
+  {locationId: 'Delhi', label: 'Delhi'},
+  {locationId: 'Mumbai', label: 'Mumbai'},
+]
+
 const apiStatusConstants = {
   initial: 'INITIAL',
   success: 'SUCCESS',
@@ -37,6 +45,7 @@ class Jobs extends Component {
     searchInput: '',
     activeEmploymentTypeIds: [],
     activeSalaryRangeId: '',
+    activeLocationIds: [],
   }
 
   componentDidMount() {
@@ -76,6 +85,7 @@ class Jobs extends Component {
       searchInput,
       activeEmploymentTypeIds,
       activeSalaryRangeId,
+      activeLocationIds,
     } = this.state
     const employmentType = activeEmploymentTypeIds.join(',')
     const url = `https://apis.ccbp.in/jobs?employment_type=${employmentType}&minimum_package=${activeSalaryRangeId}&search=${searchInput}`
@@ -86,7 +96,7 @@ class Jobs extends Component {
     const response = await fetch(url, options)
     if (response.ok) {
       const data = await response.json()
-      const jobs = data.jobs.map(job => ({
+      let jobs = data.jobs.map(job => ({
         id: job.id,
         companyLogoUrl: job.company_logo_url,
         employmentType: job.employment_type,
@@ -96,6 +106,9 @@ class Jobs extends Component {
         rating: job.rating,
         title: job.title,
       }))
+      if (activeLocationIds.length > 0) {
+        jobs = jobs.filter(job => activeLocationIds.includes(job.location))
+      }
       this.setState({jobsList: jobs, jobsApiStatus: apiStatusConstants.success})
     } else {
       this.setState({jobsApiStatus: apiStatusConstants.failure})
@@ -125,6 +138,23 @@ class Jobs extends Component {
 
   onChangeSalaryRange = id => {
     this.setState({activeSalaryRangeId: id}, this.getJobs)
+  }
+
+  onChangeLocation = id => {
+    const {activeLocationIds} = this.state
+    if (activeLocationIds.includes(id)) {
+      this.setState(
+        prev => ({
+          activeLocationIds: prev.activeLocationIds.filter(each => each !== id),
+        }),
+        this.getJobs,
+      )
+    } else {
+      this.setState(
+        prev => ({activeLocationIds: [...prev.activeLocationIds, id]}),
+        this.getJobs,
+      )
+    }
   }
 
   onChangeSearchInput = event => {
@@ -261,8 +291,10 @@ class Jobs extends Component {
             <FiltersGroup
               employmentTypesList={employmentTypesList}
               salaryRangesList={salaryRangesList}
+              locationsList={locationsList}
               onChangeEmploymentType={this.onChangeEmploymentType}
               onChangeSalaryRange={this.onChangeSalaryRange}
+              onChangeLocation={this.onChangeLocation}
               activeSalaryRangeId={activeSalaryRangeId}
             />
           </div>
